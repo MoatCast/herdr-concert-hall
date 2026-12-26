@@ -1,0 +1,8 @@
+{
+  "place": "right",
+  "size": 248,
+  "title": "Orchestra",
+  "palette": [
+    { "title": "Orchestra: stop or start the movement", "command": "orchestra.still", "words": "musicians animation still motion" }
+  ]
+}

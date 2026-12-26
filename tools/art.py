@@ -1,4 +1,4 @@
-"""Builds mods/concert-hall/art/ and cast.js from the pixel art in the Assieme repository.
+"""Builds art/ and cast.js of both mods from the pixel art in the Assieme repository.
 
     uv run --with pillow python tools/art.py <path to a MoatCast/assieme checkout>
 
@@ -6,13 +6,16 @@ Every sprite is enlarged 4 times without smoothing. Herdr smooths pictures that 
 so the files hold more pixels than the window shows.
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 SRC = Path(sys.argv[1])
-OUT = Path(__file__).parent.parent / "mods/concert-hall"
+ROOT = Path(__file__).parent.parent
+OUT = ROOT / "concert-hall/mods/concert-hall"
+SMALL = ROOT / "orchestra/mods/orchestra"
 MUSICIANS = SRC / "app/src/assets/musicians"
 BAND = SRC / "art/band"
 SCALE = 4
@@ -168,5 +171,11 @@ for i, width in enumerate((20, 31, 42, 53)):  # from open to closed
     save(scene("half", width), f"stage/curtain-{i}")
 save(load(SRC / "art/setup-stage/props/chair.png"), "chair")
 
-(OUT / "cast.js").write_text("// Written by tools/art.py. `top` is the first art pixel row that is drawn in each pose.\n"
-                             "export const CAST = [\n" + "".join(f"  {json.dumps(c)},\n" for c in cast) + "];\n")
+# Orchestra holds the same musicians, without the stage and the conductor.
+shutil.rmtree(SMALL / "art", ignore_errors=True)
+shutil.copytree(OUT / "art", SMALL / "art", ignore=shutil.ignore_patterns("stage", "conductor"))
+for mod in (OUT, SMALL):
+    (mod / "cast.js").write_text(f'// Written by tools/art.py. `top` is the first art pixel row that is drawn in each pose.\nexport const MOD = "{mod.name}";\n'
+                                 "export const CAST = [\n" + "".join(f"  {json.dumps(c)},\n" for c in cast) + "];\n")
+for shared in ("musicians.js", "seats.js", "pause.svg", "play.svg"):
+    shutil.copy(OUT / shared, SMALL / shared)

@@ -1,7 +1,12 @@
 // node tools/test.mjs
 import assert from "node:assert/strict";
-import { nextBlocked, plan, seat, waited } from "../mods/concert-hall/seats.js";
-import { CAST } from "../mods/concert-hall/cast.js";
+import { readFileSync } from "node:fs";
+import { nextBlocked, plan, seat, twoLines, waited } from "../concert-hall/mods/concert-hall/seats.js";
+import { CAST } from "../concert-hall/mods/concert-hall/cast.js";
+
+// Both mods hold the same shared files.
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+for (const file of ["musicians.js", "seats.js"]) assert.equal(read(`orchestra/mods/orchestra/${file}`), read(`concert-hall/mods/concert-hall/${file}`), `${file} differs: run tools/art.py`);
 
 const ids = CAST.map((c) => c.id);
 assert.equal(ids.length, 12);
@@ -19,16 +24,27 @@ assert.notEqual(seat({ t1: "violin" }, ["t0", "t1"], ids).t0, "violin");
 assert.ok(ids.includes(seat({ t1: "kazoo" }, ["t1"], ids).t1));
 
 // The musicians shrink before the hall scrolls, and never overflow until the smallest size.
-for (const height of [170, 400, 520, 900]) {
-  let last = Infinity;
-  for (let n = 0; n <= 40; n++) {
-    const p = plan(n, height);
-    assert.ok(p.rows * p.columns >= n);
-    assert.ok(p.scale <= last);
-    if (p.scale > 1) assert.ok(p.rows * p.row <= height + 0.01);
-    last = p.scale;
+for (const width of [60, 130, 248, 332, 1200]) {
+  for (const height of [170, 400, 520, 900]) {
+    let last = Infinity;
+    for (let n = 0; n <= 40; n++) {
+      const p = plan(n, width, height);
+      assert.ok(p.rows * p.columns >= n);
+      assert.ok(p.scale <= last);
+      assert.ok(p.columns * p.width <= width + 0.01);
+      if (p.scale > 1) assert.ok(p.rows * p.row <= height + 0.01);
+      last = p.scale;
+    }
   }
 }
+assert.deepEqual([plan(20, 332, 405).columns, plan(20, 332, 405).rows], [5, 4]);
+assert.equal(plan(5, 1200, 170).rows, 1);
+
+assert.deepEqual(twoLines("API docs", 10), ["API docs"]);
+assert.deepEqual(twoLines("Task number 12", 10), ["Task", "number 12"]);
+assert.deepEqual(twoLines("Task number 12", 11), ["Task number", "12"]);
+assert.deepEqual(twoLines("Investigate slow search", 8), ["Investigate", "slow search"]);
+assert.deepEqual(twoLines("Internationalisation", 10), ["Internationalisation"]);
 
 const a = (address, status, focused = false, since = null) => ({ address, status, focused, since });
 assert.equal(nextBlocked([a("1", "idle")]), null);
