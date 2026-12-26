@@ -35,8 +35,15 @@ export function seat(seats, addresses, instruments) {
   return next;
 }
 
-/** The next agent that needs the person, after the one in front. */
+/** The agent that has needed the person the longest. From one of those in front, the next longest. */
 export function nextBlocked(agents) {
-  const from = agents.findIndex((a) => a.focused) + 1;
-  return [...agents.slice(from), ...agents.slice(0, from)].find((a) => a.status === "blocked") ?? null;
+  const start = (a) => a.since ?? Number.MAX_SAFE_INTEGER;
+  const blocked = agents.filter((a) => a.status === "blocked").sort((a, b) => start(a) - start(b));
+  return blocked[(blocked.findIndex((a) => a.focused) + 1) % blocked.length] ?? null;
+}
+
+/** How long an agent has been in its state, in whole minutes or hours. Empty under a minute or when unknown. */
+export function waited(since, now) {
+  const minutes = since == null ? 0 : Math.floor((now - since) / 60000);
+  return minutes < 1 ? "" : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
 }

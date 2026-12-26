@@ -1,6 +1,6 @@
 // node tools/test.mjs
 import assert from "node:assert/strict";
-import { nextBlocked, plan, seat } from "../mods/concert-hall/seats.js";
+import { nextBlocked, plan, seat, waited } from "../mods/concert-hall/seats.js";
 import { CAST } from "../mods/concert-hall/cast.js";
 
 const ids = CAST.map((c) => c.id);
@@ -30,9 +30,19 @@ for (const height of [170, 400, 520, 900]) {
   }
 }
 
-const a = (address, status, focused = false) => ({ address, status, focused });
+const a = (address, status, focused = false, since = null) => ({ address, status, focused, since });
 assert.equal(nextBlocked([a("1", "idle")]), null);
 assert.equal(nextBlocked([a("1", "blocked", true), a("2", "working"), a("3", "blocked")]).address, "3");
 assert.equal(nextBlocked([a("1", "blocked"), a("2", "working", true)]).address, "1");
 assert.equal(nextBlocked([a("1", "blocked", true)]).address, "1");
+// The longest wait comes first, then the next longest.
+assert.equal(nextBlocked([a("1", "blocked", false, 200), a("2", "blocked", false, 100), a("3", "blocked")]).address, "2");
+assert.equal(nextBlocked([a("1", "blocked", false, 200), a("2", "blocked", true, 100), a("3", "blocked")]).address, "1");
+assert.equal(nextBlocked([a("1", "blocked", false, 200), a("2", "blocked", false, 100), a("3", "blocked", true)]).address, "2");
+
+assert.equal(waited(null, 1e9), "");
+assert.equal(waited(0, 59_999), "");
+assert.equal(waited(0, 60_000), "1 min");
+assert.equal(waited(0, 3_599_999), "59 min");
+assert.equal(waited(0, 7_200_000), "2 h");
 console.log("ok");
