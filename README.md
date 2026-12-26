@@ -1,6 +1,6 @@
 <p align="center">From the makers of the <a href="https://assieme.dev"><b>Assieme app</b></a>, which runs Claude Code and Codex agents as a team on your Mac.</p>
 
-<h1 align="center">Concert Hall</h1>
+<h1 align="center"><img src="pictures/logo.png" alt="Concert Hall" width="633"></h1>
 
 <p align="center">
   A <a href="https://herdr.dev">Herdr</a> layout where your coding agents are a pixel art orchestra.<br>
@@ -128,7 +128,7 @@ right of the window opens https://assieme.dev in your browser when you click it.
 
 ## Credits
 
-The musicians come from [Assieme](https://assieme.dev) and were made with [PixelLab](https://pixellab.ai). Concert Hall is
-an independent project. It is not affiliated with or endorsed by Herdr.
+The musicians come from [Assieme](https://assieme.dev). They and the logo were made with [PixelLab](https://pixellab.ai).
+Concert Hall is an independent project. It is not affiliated with or endorsed by Herdr.
 
 [Apache License 2.0](LICENSE)
