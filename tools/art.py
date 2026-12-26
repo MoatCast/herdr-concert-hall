@@ -1,4 +1,4 @@
-"""Builds art/ and cast.js of both mods from the pixel art in the Assieme repository.
+"""Builds art/ and cast.js of the mod, and the README's moving pictures, from the pixel art in the Assieme repository.
 
     uv run --with pillow python tools/art.py <path to a MoatCast/assieme checkout>
 
@@ -6,7 +6,6 @@ Every sprite is enlarged 4 times without smoothing. Herdr smooths pictures that 
 so the files hold more pixels than the window shows.
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -14,8 +13,7 @@ from PIL import Image
 
 SRC = Path(sys.argv[1])
 ROOT = Path(__file__).parent.parent
-OUT = ROOT / "concert-hall/mods/concert-hall"
-SMALL = ROOT / "orchestra/mods/orchestra"
+OUT = ROOT / "mods/concert-hall"
 MUSICIANS = SRC / "app/src/assets/musicians"
 BAND = SRC / "art/band"
 SCALE = 4
@@ -47,6 +45,14 @@ def save(im, name):
     path = OUT / "art" / f"{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     im.resize((im.width * SCALE, im.height * SCALE), Image.NEAREST).quantize(256, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+
+
+def moving(frames, name):
+    """A moving picture for the README, at the pace of the mod."""
+    path = ROOT / "pictures" / f"{name}.gif"
+    path.parent.mkdir(exist_ok=True)
+    big = [im.resize((im.width * 3, im.height * 3), Image.NEAREST) for im in frames]
+    big[0].save(path, save_all=True, append_images=big[1:], duration=300, loop=0, disposal=2)
 
 
 def bubble(hand):
@@ -105,6 +111,9 @@ for name, label in NAMES.items():
         save(im, f"{name}/play-{i}")
     for i, im in enumerate(hands):
         save(im, f"{name}/hand-{i}")
+    moving(play, name)
+    if name == "timpani":
+        moving([hands[i] for i in (0, 1, 2, 2, 1, 0)], "needs-you")
     save(idle, f"{name}/idle")
     save(done, f"{name}/done")
     # Where the picture starts, so a terminal header can show the head and not the feet.
@@ -171,11 +180,5 @@ for i, width in enumerate((20, 31, 42, 53)):  # from open to closed
     save(scene("half", width), f"stage/curtain-{i}")
 save(load(SRC / "art/setup-stage/props/chair.png"), "chair")
 
-# Orchestra holds the same musicians, without the stage and the conductor.
-shutil.rmtree(SMALL / "art", ignore_errors=True)
-shutil.copytree(OUT / "art", SMALL / "art", ignore=shutil.ignore_patterns("stage", "conductor"))
-for mod in (OUT, SMALL):
-    (mod / "cast.js").write_text(f'// Written by tools/art.py. `top` is the first art pixel row that is drawn in each pose.\nexport const MOD = "{mod.name}";\n'
-                                 "export const CAST = [\n" + "".join(f"  {json.dumps(c)},\n" for c in cast) + "];\n")
-for shared in ("musicians.js", "seats.js", "pause.svg", "play.svg"):
-    shutil.copy(OUT / shared, SMALL / shared)
+(OUT / "cast.js").write_text('// Written by tools/art.py. `top` is the first art pixel row that is drawn in each pose.\nexport const MOD = "concert-hall";\n'
+                            "export const CAST = [\n" + "".join(f"  {json.dumps(c)},\n" for c in cast) + "];\n")

@@ -1,12 +1,7 @@
 // node tools/test.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { nextBlocked, plan, seat, twoLines, waited } from "../concert-hall/mods/concert-hall/seats.js";
-import { CAST } from "../concert-hall/mods/concert-hall/cast.js";
-
-// Both mods hold the same shared files.
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-for (const file of ["musicians.js", "seats.js"]) assert.equal(read(`orchestra/mods/orchestra/${file}`), read(`concert-hall/mods/concert-hall/${file}`), `${file} differs: run tools/art.py`);
+import { nextBlocked, plan, seat, twoLines, waited } from "../mods/concert-hall/seats.js";
+import { CAST } from "../mods/concert-hall/cast.js";
 
 const ids = CAST.map((c) => c.id);
 assert.equal(ids.length, 12);

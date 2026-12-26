@@ -1,109 +1,134 @@
-# Concert Hall
+<p align="center">From the makers of the <a href="https://assieme.dev"><b>Assieme app</b></a>, which runs Claude Code and Codex agents as a team on your Mac.</p>
 
-Your coding agents as a pixel art orchestra, for the [Herdr desktop app](https://herdr.dev). Each agent is a musician who
-plays while it works and puts a hand up when it needs you.
+<h1 align="center">Concert Hall</h1>
 
-![Agents arrive, one needs an answer, and another finishes](concert-hall/concert-hall.gif)
+<p align="center">
+  A <a href="https://herdr.dev">Herdr</a> layout where your coding agents are a pixel art orchestra.<br>
+  They play while they work, and put a hand up when they need you.
+</p>
 
-| Agent | Musician |
-| --- | --- |
-| Working | Plays the instrument |
-| Needs you | Puts a hand up, with a red mark, a red name plate and the waiting time |
-| Finished | Rests under a green tick |
-| Idle | Sits with the instrument put away, in darker colours |
+<p align="center">
+  <img src="concert-hall.gif" alt="The curtains open, agents take their seats and play, one puts a hand up for an answer, and another finishes" width="100%">
+</p>
 
-There are two versions. You can install one or both.
+<p align="center">
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#what-you-get">What you get</a> ·
+  <a href="#the-orchestra">The orchestra</a> ·
+  <a href="https://github.com/MoatCast/herdr-concert-hall/releases/latest">Latest release</a>
+</p>
 
-- **[Concert Hall](#concert-hall-the-full-layout)** is a full layout with a stage, a conductor and its own colours.
-- **[Orchestra](#orchestra-for-your-own-layout)** adds only the musicians to the layout you already use.
+## What you get
 
-In both:
+- **A stage in your sidebar.** A gold arch, red curtains and a conductor. The curtains open when your first agent starts,
+  and the stage light is on while an agent works.
+- **A musician for every agent.** Each one sits in the hall with its task on a name plate. When more agents join, the
+  musicians get smaller so that they fit.
+- **A raised hand when an agent needs you.** The musician gets a red mark and a red name plate that shows how long it has
+  waited.
+- **One click to the right terminal.** Click a musician to open its agent, in any space.
+- **A conductor who knows who is next.** Click the conductor to go to the agent that has waited the longest. Click again
+  for the next one.
+- **A musician on every terminal.** The header shows the musician, the task, the instrument, the program, the space and
+  the state.
+- **A status bar for the whole orchestra.** It counts who is playing, waiting for you, finished and resting.
+- **A pause button.** Keep the musicians still, or animate them again. Herdr remembers your choice.
 
-- **Click a musician** to open that agent's terminal.
-- **Click the pause button** to keep the musicians still, and the play button to animate them again.
-- Up to 12 agents each play a different instrument. An agent keeps its instrument.
-- Musicians get smaller when there are many, so that they fit.
+<p align="center">
+  <img src="preview.png" alt="Concert Hall with six agents: the stage and the musicians on the left, and four terminals with a musician on each header" width="900"><br>
+  <sub>Six sample agents in the Herdr app: three playing, one waiting for an answer, one finished and one resting.</sub>
+</p>
 
-You need the Herdr desktop app. Both were made and tested on version 0.1.21 for macOS. Start with:
+## The orchestra
+
+Twelve instruments. A new agent gets one that the fewest others play, and keeps it.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="pictures/violin.gif" width="112" alt="Violinist playing"><br><b>Violin</b></td>
+    <td align="center"><img src="pictures/timpani.gif" width="112" alt="Timpanist playing"><br><b>Timpani</b></td>
+    <td align="center"><img src="pictures/pianist.gif" width="112" alt="Pianist playing"><br><b>Piano</b></td>
+    <td align="center"><img src="pictures/flute.gif" width="112" alt="Flautist playing"><br><b>Flute</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="pictures/cello.gif" width="112" alt="Cellist playing"><br><b>Cello</b></td>
+    <td align="center"><img src="pictures/horn.gif" width="112" alt="Horn player playing"><br><b>Horn</b></td>
+    <td align="center"><img src="pictures/trumpet.gif" width="112" alt="Trumpeter playing"><br><b>Trumpet</b></td>
+    <td align="center"><img src="pictures/harp.gif" width="112" alt="Harpist playing"><br><b>Harp</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="pictures/clarinet.gif" width="112" alt="Clarinettist playing"><br><b>Clarinet</b></td>
+    <td align="center"><img src="pictures/tuba.gif" width="112" alt="Tuba player playing"><br><b>Tuba</b></td>
+    <td align="center"><img src="pictures/bass.gif" width="112" alt="Double bass player playing"><br><b>Double bass</b></td>
+    <td align="center"><img src="pictures/reviewer.gif" width="112" alt="Musician reading the score"><br><b>Score</b></td>
+  </tr>
+</table>
+
+You can see the state of an agent by its musician:
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="pictures/timpani.gif" width="112" alt="Timpanist playing"><br><b>Working</b><br><sub>plays</sub></td>
+    <td align="center"><img src="pictures/needs-you.gif" width="112" alt="Timpanist with a hand up and a red mark"><br><b>Needs you</b><br><sub>puts a hand up</sub></td>
+    <td align="center"><img src="mods/concert-hall/art/timpani/done.png" width="112" alt="Timpanist resting under a green tick"><br><b>Finished</b><br><sub>rests under a green tick</sub></td>
+    <td align="center"><img src="mods/concert-hall/art/timpani/idle.png" width="112" alt="Timpanist sitting out, in darker colours"><br><b>Idle</b><br><sub>sits out, in darker colours</sub></td>
+  </tr>
+</table>
+
+## Install
+
+You need the [Herdr desktop app](https://herdr.dev). Concert Hall was made and tested on version 0.1.21 for macOS.
+
+Ask your agent:
+
+> Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/MoatCast/herdr-concert-hall
+
+Or do it yourself. This downloads the latest release and opens the layout:
 
 ```bash
-git clone https://github.com/MoatCast/herdr-concert-hall
-```
-
-## Concert Hall: the full layout
-
-- **Click the conductor** to go to the agent that has needed you the longest. Click again for the next one.
-- The curtains open when the first agent starts, and the stage light is on while an agent works.
-- Every terminal shows its musician, task, instrument and state at the top.
-
-```bash
-cp -R herdr-concert-hall/concert-hall/mods/concert-hall ~/.config/herdr-app/mods/
-cp herdr-concert-hall/concert-hall/layouts/concert-hall.* ~/.config/herdr-app/layouts/
-herdr-app check ~/.config/herdr-app/mods/concert-hall
+curl -fL -o concert-hall.zip https://github.com/MoatCast/herdr-concert-hall/releases/latest/download/concert-hall.zip
+unzip -o concert-hall.zip -d ~/.config/herdr-app
 herdr-app do layout.switch '{"name":"concert-hall"}'
 ```
 
-Your own layout stays as it was. Press Cmd+Shift+L (Ctrl+Shift+L on Windows and Linux) to switch between layouts. To
-remove Concert Hall, switch to another layout and delete `mods/concert-hall` and the two `layouts/concert-hall` files.
+Your own layout stays as it was. Press Cmd+Shift+L (Ctrl+Shift+L on Windows and Linux) to switch between layouts.
 
-## Orchestra: for your own layout
+**Update:** run the same commands again. They replace the files of Concert Hall and leave your other layouts and mods as
+they are.
 
-![The musicians in a column beside the terminals](orchestra/preview.png)
+**Remove:** switch to another layout, then delete `mods/concert-hall` and the two `layouts/concert-hall` files from
+`~/.config/herdr-app`.
 
-Orchestra takes its colours from your theme, light or dark, and fits itself to a column or a strip.
+## Processor use
 
-Herdr adds a new mod only to a personal layout. If you use Herdr's main layout, make your own copy of it first:
-
-```bash
-herdr-app do layout.clone '{"name":"main"}'
-```
-
-With your personal layout open, copy the mod. Herdr then adds it on the right side of the window:
-
-```bash
-cp -R herdr-concert-hall/orchestra/mods/orchestra ~/.config/herdr-app/mods/
-herdr-app check ~/.config/herdr-app/mods/orchestra
-```
-
-To give it another place or size, move the block with `"mod": "orchestra"` in your layout file. A strip along the bottom
-needs 172 px. To remove Orchestra, delete that block and `mods/orchestra`.
-
-## Movement and processor use
-
-The musicians move only while an agent works or needs you, and only while the window can be seen. The pause button keeps
-them still. The command palette has the same choice: **stop or start the movement**. Herdr remembers it.
-
-Measured on one Mac with Herdr 0.1.21 and 6 agents, as a share of one processor core:
+The musicians move only while an agent works or needs you, and only while the window can be seen. Measured on one Mac with
+6 agents, as a share of one processor core:
 
 | | Animated | Still |
 | --- | --- | --- |
 | Concert Hall | 3.9% | 0.8% |
-| Herdr's main layout with Orchestra | 6.7% | 3.9% |
 | Herdr's main layout | 4.4% | |
 
 With 19 agents, Concert Hall takes 9.4% and Herdr's main layout 5.0%.
 
 ## Privacy
 
-The mods run no programs, read no files outside their folders and make no network requests. In Concert Hall, the text at
-the bottom right opens https://assieme.dev in your browser when you click it.
+Concert Hall runs no programs, reads no files outside its own folder and makes no network requests. The text at the bottom
+right of the window opens https://assieme.dev in your browser when you click it.
 
 ## Change it
 
-- `concert-hall/mods/concert-hall/main.js` draws the hall, the terminal headers and the status bar.
-- `concert-hall/mods/concert-hall/musicians.js` and `seats.js` draw and seat the musicians. Orchestra has a copy of both.
-- `concert-hall/layouts/concert-hall.json` holds the colours and the arrangement of the window.
-- `node tools/test.mjs` tests the seating, the sizes and the names, and that the copies are the same.
+- `mods/concert-hall/main.js` draws the hall, the terminal headers and the status bar.
+- `mods/concert-hall/musicians.js` and `seats.js` draw and seat the musicians.
+- `layouts/concert-hall.json` holds the colours and the arrangement of the window.
+- `node tools/test.mjs` tests the seating, the sizes and the names.
 - `tools/sample-agent.sh` reports a state to Herdr without running an agent, to try a change.
-- `tools/art.py` updates the copies in Orchestra, and makes the pictures from the originals in the [Assieme repository](https://github.com/MoatCast/assieme).
-- The recipes of [Concert Hall](concert-hall/RECIPE.md) and [Orchestra](orchestra/RECIPE.md) describe each one in full, for
-  building it again.
+- `tools/art.py` makes the pictures from the originals in the [Assieme repository](https://github.com/MoatCast/assieme).
+- [RECIPE.md](RECIPE.md) describes the layout in full, for building it again.
 
 ## Credits
 
-The musicians come from [Assieme](https://assieme.dev), a Mac app that runs teams of Claude Code and Codex agents. They
-were made with [PixelLab](https://pixellab.ai).
-
-Concert Hall is an independent project. It is not affiliated with or endorsed by Herdr.
+The musicians come from [Assieme](https://assieme.dev) and were made with [PixelLab](https://pixellab.ai). Concert Hall is
+an independent project. It is not affiliated with or endorsed by Herdr.
 
 [Apache License 2.0](LICENSE)
