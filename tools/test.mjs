@@ -1,0 +1,38 @@
+// node tools/test.mjs
+import assert from "node:assert/strict";
+import { nextBlocked, plan, seat } from "../mods/concert-hall/seats.js";
+import { CAST } from "../mods/concert-hall/cast.js";
+
+const ids = CAST.map((c) => c.id);
+assert.equal(ids.length, 12);
+
+// Twelve agents get twelve instruments; the thirteenth shares one.
+const addresses = Array.from({ length: 13 }, (_, i) => `t${i}`);
+const full = seat({}, addresses.slice(0, 12), ids);
+assert.equal(new Set(Object.values(full)).size, 12);
+assert.ok(ids.includes(seat(full, addresses, ids).t12));
+// An agent keeps its instrument, and the same object comes back when nobody is new (no needless write).
+assert.equal(seat(full, addresses.slice(3, 6), ids), full);
+assert.equal(seat({ t1: "violin" }, ["t0", "t1"], ids).t1, "violin");
+assert.notEqual(seat({ t1: "violin" }, ["t0", "t1"], ids).t0, "violin");
+// A saved instrument that no longer exists is replaced.
+assert.ok(ids.includes(seat({ t1: "kazoo" }, ["t1"], ids).t1));
+
+// The musicians shrink before the hall scrolls, and never overflow until the smallest size.
+for (const height of [170, 400, 520, 900]) {
+  let last = Infinity;
+  for (let n = 0; n <= 40; n++) {
+    const p = plan(n, height);
+    assert.ok(p.rows * p.columns >= n);
+    assert.ok(p.scale <= last);
+    if (p.scale > 1) assert.ok(p.rows * p.row <= height + 0.01);
+    last = p.scale;
+  }
+}
+
+const a = (address, status, focused = false) => ({ address, status, focused });
+assert.equal(nextBlocked([a("1", "idle")]), null);
+assert.equal(nextBlocked([a("1", "blocked", true), a("2", "working"), a("3", "blocked")]).address, "3");
+assert.equal(nextBlocked([a("1", "blocked"), a("2", "working", true)]).address, "1");
+assert.equal(nextBlocked([a("1", "blocked", true)]).address, "1");
+console.log("ok");

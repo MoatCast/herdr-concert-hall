@@ -1,0 +1,41 @@
+{
+  "id": "root", "type": "row", "title": "Concert Hall", "preview": "layouts/concert-hall.png",
+  "titlebar": "none", "traffic_lights": [14, 16],
+  "theme": "graphite", "background": "chrome", "terminal_padding": [12, 16],
+  "colors": {
+    "background": "#12100E", "foreground": "#F1E7D6", "canvas": "#17130F", "chrome": "#211B16", "surface": "#211B16",
+    "popover": "#2D251E", "raised": "#2D251E", "hover": "#352B23", "selected": "#3A3027", "border": "#3A3027", "input": "#4E4136",
+    "muted": "#BFB2A0", "dim": "#A39582", "accent": "#C9A24B", "accent_foreground": "#17130F", "solid": "#F1E7D6", "solid_foreground": "#17130F",
+    "selection": "#4A3A30", "working": "#8CC79A", "blocked": "#E8735A", "done": "#9DB8E0", "idle": "#A39582", "unknown": "#A39582"
+  },
+  "children": [
+    { "id": "sidebar", "type": "column", "size": { "px": 332 }, "min": 332, "max": 332,
+      "divider": { "width": 1, "color": "border" },
+      "children": [
+        { "id": "top", "type": "block", "size": { "px": 46 }, "window_drag": true, "content": { "mod": "concert-hall", "props": { "role": "top" } } },
+        { "id": "spaces", "type": "block", "size": { "px": 130 }, "min": 70, "content": { "mod": "spaces" } },
+        { "id": "agents", "type": "block", "size": { "weight": 1 }, "min": 200, "content": { "mod": "concert-hall" } }
+      ] },
+    { "id": "work", "type": "column", "resizable": false,
+      "children": [
+        { "id": "tabs", "type": "block", "size": { "px": 46 }, "window_drag": true, "content": { "mod": "tabs" } },
+        { "id": "work-body", "type": "row", "divider": { "width": 1, "color": "border" },
+          "children": [
+            { "id": "main", "type": "block", "background": "canvas", "padding": [8, 8],
+              "content": { "tab": "active", "pane": {
+                "gap": 8, "background": "background", "lone": true, "focus_lone": false,
+                "border": { "width": 1, "color": "border" }, "focus": { "width": 1, "color": "accent" },
+                "corners": { "radii": [9, 9, 9, 9], "outside": "canvas" },
+                "header": { "content": { "mod": "concert-hall", "props": { "role": "pane" } }, "height": 60, "position": "top", "reveal": "always" } } } },
+            { "id": "panel", "type": "column", "hidden": true, "size": { "px": 368 }, "min": 280, "max": 900,
+              "children": [
+                { "id": "panel-body", "type": "stack", "active": "files",
+                  "children": [
+                    { "id": "files", "type": "block", "content": { "mod": "files", "props": { "bare": true } } },
+                    { "id": "changes", "type": "block", "content": { "mod": "changes", "props": { "bare": true } } }
+                  ] } ] }
+          ] },
+        { "id": "status", "type": "block", "size": { "px": 34 }, "content": { "mod": "concert-hall", "props": { "role": "status" } } }
+      ] }
+  ]
+}

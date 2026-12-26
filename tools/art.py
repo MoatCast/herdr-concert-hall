@@ -1,0 +1,127 @@
+"""Builds mods/concert-hall/art/ and cast.js from the pixel art in the Assieme repository.
+
+    uv run --with pillow python tools/art.py <path to a MoatCast/assieme checkout>
+
+Every sprite is enlarged 4 times without smoothing. Herdr smooths pictures that it enlarges,
+so the files hold more pixels than the window shows.
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+SRC = Path(sys.argv[1])
+OUT = Path(__file__).parent.parent / "mods/concert-hall"
+MUSICIANS = SRC / "app/src/assets/musicians"
+BAND = SRC / "art/band"
+SCALE = 4
+CANVAS = (56, 66)  # the size of the needs-you sprites; the 40 x 52 poses sit at (8, 14) in it
+SIDEBAR = 166  # art pixels: the sidebar is 332 px wide and shows the stage at twice its size
+CORAL_TO_GREEN = {"#f2785a": "#549f4b", "#ffb59e": "#9fd08a", "#d9533a": "#3c7f3a", "#a63a28": "#2a5f2e"}
+
+NAMES = {"violin": "Violin", "timpani": "Timpani", "pianist": "Piano", "flute": "Flute", "cello": "Cello", "horn": "Horn",
+         "trumpet": "Trumpet", "harp": "Harp", "clarinet": "Clarinet", "tuba": "Tuba", "bass": "Double bass", "reviewer": "Score"}
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def load(path):
+    return Image.open(path).convert("RGBA")
+
+
+def seated(im):
+    if im.size == CANVAS:
+        return im
+    out = Image.new("RGBA", CANVAS)
+    out.paste(im, (8, 14))
+    return out
+
+
+def save(im, name):
+    path = OUT / "art" / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.resize((im.width * SCALE, im.height * SCALE), Image.NEAREST).quantize(256, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+
+
+def bubble(hand):
+    """The "!" bubble of a needs-you sprite: its coral pixels and all they enclose."""
+    coral = {rgb(c) for c in CORAL_TO_GREEN}
+    px = hand.load()
+    # The bubble is the connected coral group with the most pixels.
+    todo = {(x, y) for x in range(hand.width) for y in range(30) if px[x, y][3] and px[x, y][:3] in coral}
+    best = set()
+    while todo:
+        group, edge = set(), [todo.pop()]
+        while edge:
+            x, y = edge.pop()
+            group.add((x, y))
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n in todo:
+                    todo.remove(n)
+                    edge.append(n)
+        best = max(best, group, key=len)
+    return best
+
+
+def tick(hand):
+    """The same bubble in green, with a tick in place of the "!"."""
+    group = bubble(hand)
+    x0, x1 = min(x for x, _ in group), max(x for x, _ in group)
+    y0 = min(y for _, y in group)
+    out = Image.new("RGBA", hand.size)
+    src, dst = hand.load(), out.load()
+    green = {rgb(k): rgb(v) for k, v in CORAL_TO_GREEN.items()}
+    fill = rgb("#549f4b")
+    for y in sorted({y for _, y in group}):
+        row = [x for x, yy in group if yy == y]
+        for x in range(min(row), max(row) + 1):
+            dst[x, y] = (*green.get(src[x, y][:3], fill), 255)
+    cx, cy = (x0 + x1) // 2, y0 + 4
+    for dx, dy in ((-3, 0), (-2, 1), (-1, 2), (0, 1), (1, 0), (2, -1)):
+        for t in (0, 1):
+            dst[cx + dx, cy + dy + t] = (255, 255, 255, 255)
+    return out
+
+
+def top(im):
+    return im.getbbox()[1]
+
+
+cast = []
+for name, label in NAMES.items():
+    folder = MUSICIANS / name
+    play = [seated(load(folder / f"playing-{i}.png")) for i in range(6)]
+    hands = [load(folder / f) for f in ("needs-you.png", "needs-you-1.png", "needs-you-2.png")]
+    idle = seated(load(folder / "stopped.png"))
+    done = seated(load(folder / "resting.png"))
+    done.alpha_composite(tick(hands[0]))
+    for i, im in enumerate(play):
+        save(im, f"{name}/play-{i}")
+    for i, im in enumerate(hands):
+        save(im, f"{name}/hand-{i}")
+    save(idle, f"{name}/idle")
+    save(done, f"{name}/done")
+    # Where the picture starts, so a terminal header can show the head and not the feet.
+    cast.append({"id": name, "name": label, "top": {"play": min(map(top, play)), "hand": min(map(top, hands)), "done": top(done), "idle": top(idle)}})
+
+for i in range(6):
+    save(load(BAND / f"states/final/conductor/playing-{i}.png"), f"conductor/beat-{i}")
+save(load(BAND / "states/final/conductor/resting.png"), "conductor/still")
+
+# The stage: the gold arch, cut narrower (its two sides, joined) and shorter (the plain middle rows left out).
+stage = load(BAND / "stage/stage-a.png")
+half, upper, lower = SIDEBAR // 2, 62, 58
+arch = Image.new("RGBA", (SIDEBAR, upper + lower))
+for x, src_x in ((0, 0), (half, stage.width - half)):
+    arch.paste(stage.crop((src_x, 0, src_x + half, upper)), (x, 0))
+    arch.paste(stage.crop((src_x, 150, src_x + half, 150 + lower)), (x, upper))
+for x in range(66, SIDEBAR - 65):  # wall and floor between the curtains, without the spotlight
+    for y in range(24, upper + lower):
+        arch.putpixel((x, y), stage.getpixel((70 + (x - 66) % 30, y if y < upper else 150 + y - upper)))
+save(arch, "stage")
+
+(OUT / "cast.js").write_text("// Written by tools/art.py. `top` is the first art pixel row that is drawn in each pose.\n"
+                             "export const CAST = [\n" + "".join(f"  {json.dumps(c)},\n" for c in cast) + "];\n")

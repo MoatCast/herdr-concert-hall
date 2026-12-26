@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Concert Hall",
+  "palette": [
+    { "title": "Concert Hall: stop or start the movement", "command": "concert-hall.still", "words": "orchestra musicians animation still motion" }
+  ]
+}
